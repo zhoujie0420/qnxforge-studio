@@ -1,0 +1,13 @@
+{
+  "name": "qnxforge-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "QNX Global Hackathon (Developer Tooling & Host Tools + Best Codelab): QNX SDP 8.0 mkifs .build validator, QNX 7.1->8.0 migration linter, and Neutrino IPC real-time schedulability analyzer",
+  "license": "MIT",
+  "bin": {
+    "qnxforge": "./bin/qnxforge.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/qnx-analyzer.test.mjs"
+  }
+}

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNXForge Studio — QNX SDP 8.0 Host Linter, Neutrino RTOS Analyzer &amp; Codelab</title>
+  <style>
+    :root {
+      --bg: #050a12;
+      --panel: #0c1524;
+      --border: #1d2f4a;
+      --qnx: #00b4d8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #f43f5e;
+      --text: #eef6ff;
+      --muted: #8aa4c4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #0d2642 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    }
+    h1 {
+      font-size: 22px; font-weight: 900;
+      background: linear-gradient(90deg, var(--qnx), #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: #07101d; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: linear-gradient(90deg, #0284c7, #6d28d9); border-color: transparent; color: #fff; }
+    .grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+    textarea {
+      width: 100%; min-height: 250px; padding: 12px; border-radius: 10px;
+      background: #040912; border: 1px solid var(--border); color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: #10203a; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-qnx { background: linear-gradient(90deg, #0096c7, #0284c7); border: none; color: #fff; }
+    .score-box {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 10px; background: #07101d; border: 1px solid var(--border);
+    }
+    .finding {
+      padding: 10px 12px; border-radius: 10px; background: #07101d; border-left: 4px solid var(--warn);
+      font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .finding.ERROR { border-left-color: var(--err); }
+    .finding.INFO { border-left-color: var(--accent); }
+    .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-block; }
+    .b-err { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .b-warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .b-ok { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .b-info { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .codelab-step {
+      padding: 14px; border-radius: 12px; background: #07101d; border: 1px solid var(--border);
+      display: grid; gap: 6px; font-size: 13px; line-height: 1.55;
+    }
+    pre {
+      background: #03070e; padding: 10px; border-radius: 8px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>⚙️ QNXForge Studio — QNX SDP 8.0 Host Tooling &amp; Codelab</h1>
+        <div class="sub">mkifs <code>.build</code> Migration Linter · Neutrino IPC Priority-Inversion &amp; RMS Analyzer · Interactive QNX 8.0 Codelab</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="build">1. mkifs .build Linter</button>
+        <button class="tab" data-tab="rtos">2. Neutrino RTOS &amp; IPC Analyzer</button>
+        <button class="tab" data-tab="codelab">3. QNX 8.0 Interactive Codelab</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: mkifs .build Linter -->
+    <div id="tab-build" class="grid2">
+      <div class="card">
+        <h2>QNX mkifs .build Image Script</h2>
+        <div class="row">
+          <button class="btn" id="loadLegacy">Load QNX 7.1 Legacy Script (Broken on 8.0)</button>
+          <button class="btn btn-qnx" id="loadClean">Load Clean QNX SDP 8.0 Script</button>
+        </div>
+        <textarea id="buildInput"></textarea>
+        <div class="row">
+          <button class="btn btn-qnx" id="analyzeBtn">▶ Lint for QNX SDP 8.0</button>
+          <span style="font-size:11px;color:var(--muted);">CLI equivalent: <code>npx qnxforge my-image.build</code></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SDP 8.0 Compatibility Report</h2>
+        <div class="score-box">
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">QNX SDP 8.0 Readiness</div>
+            <div id="readyLabel" style="font-size:20px;font-weight:900;margin-top:2px;">—</div>
+          </div>
+          <div id="scoreVal" style="font-size:28px;font-weight:900;color:var(--qnx);">—</div>
+        </div>
+        <div id="findingsList" style="display:grid;gap:9px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Neutrino RTOS & IPC Priority Inversion Analyzer -->
+    <div id="tab-rtos" class="grid2" style="display:none;">
+      <div class="card">
+        <h2>QNX Neutrino Threads &amp; MsgSend() IPC Graph</h2>
+        <div class="row">
+          <button class="btn" id="togglePiBtn">Toggle Priority Inheritance on can_broker</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Thread</th><th>Prio</th><th>Policy</th><th>Period (ms)</th><th>WCET (ms)</th><th>IPC Target</th></tr>
+          </thead>
+          <tbody id="rtosTable"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Rate-Monotonic (RMS) &amp; IPC Safety Verdict</h2>
+        <div class="score-box">
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">CPU Utilization vs Liu-Layland Bound</div>
+            <div id="utilLabel" style="font-size:20px;font-weight:900;margin-top:2px;">—</div>
+          </div>
+          <div id="schedBadge"></div>
+        </div>
+        <div id="invList" style="display:grid;gap:9px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Interactive Codelab -->
+    <div id="tab-codelab" class="card" style="display:none;">
+      <h2>📘 Interactive Codelab: Migrating a QNX 7.1 Real-Time Image to QNX SDP 8.0 (QEMU)</h2>
+      <div class="codelab-step">
+        <strong>Step 1 — Replace legacy <code>io-pkt</code> with QNX 8.0 <code>io-sock</code></strong>
+        <p style="color:var(--muted);">QNX SDP 8.0 replaces the legacy NetBSD <code>io-pkt</code> stack with the modern FreeBSD-based <code>io-sock</code> manager. Always launch it asynchronously and guard downstream networking with <code>waitfor /dev/socket</code>:</p>
+        <pre>io-sock -m pci -d igc &amp;
+waitfor /dev/socket</pre>
+      </div>
+      <div class="codelab-step">
+        <strong>Step 2 — Update C Runtime Symlink to <code>libc.so.6</code></strong>
+        <p style="color:var(--muted);">SDP 8.0 ships a new 64-bit ABI (<code>libc.so.6</code>). Keeping QNX 7.1's <code>libc.so.5</code> symlink causes immediate dynamic loader failure during <code>procnto-smp-instr</code> handoff:</p>
+        <pre>procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2</pre>
+      </div>
+      <div class="codelab-step">
+        <strong>Step 3 — Preserve Neutrino IPC Priority Inheritance</strong>
+        <p style="color:var(--muted);">When a high-priority sensor thread (<code>lidar_ctrl</code>, prio 60) calls <code>MsgSend()</code> to a resource manager (<code>can_broker</code>, prio 20), Neutrino automatically boosts the server thread to prio 60 unless <code>_NTO_CHF_FIXED_PRIORITY</code> is set. Never pass <code>_NTO_CHF_FIXED_PRIORITY</code> on real-time control channels.</p>
+      </div>
+      <div class="codelab-step">
+        <strong>Step 4 — Boot &amp; Validate on QEMU (Zero Physical Hardware)</strong>
+        <pre>mkifs -v qnx8-qemu.build qnx8-qemu.ifs
+qemu-system-x86_64 -smp 2 -m 1024 -nographic -kernel qnx8-qemu.ifs</pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { analyzeBuildFile, analyzeNeutrinoSchedule, SAMPLE_BUILD_SCRIPTS } from "./lib/qnx-analyzer.mjs";
+
+    const buildInput = document.getElementById("buildInput");
+    let piEnabled = false;
+
+    function runBuildLint() {
+      const rep = analyzeBuildFile(buildInput.value);
+      document.getElementById("scoreVal").textContent = `${rep.score}/100`;
+      document.getElementById("readyLabel").innerHTML = rep.qnx8Ready
+        ? `<span style="color:var(--ok);">✅ QNX SDP 8.0 READY</span>`
+        : `<span style="color:var(--err);">✖ ${rep.errors} MIGRATION BLOCKER(S)</span>`;
+
+      document.getElementById("findingsList").innerHTML = rep.findings.length === 0
+        ? `<div class="finding" style="border-left-color:var(--ok);"><strong>Zero issues detected!</strong><span>Your mkifs .build script complies with QNX SDP 8.0 (io-sock, libc.so.6, procnto-smp-instr, slogger2).</span></div>`
+        : rep.findings.map((f) => {
+            const cls = f.severity === "ERROR" ? "b-err" : f.severity === "WARN" ? "b-warn" : "b-info";
+            return `<div class="finding ${f.severity}">
+              <div><span class="badge ${cls}">${f.severity}</span> <strong>${f.rule}</strong> <span style="color:var(--muted);">Line ${f.line}</span></div>
+              <div>${f.message}</div>
+              <div style="color:var(--ok);">Fix: ${f.fix}</div>
+            </div>`;
+          }).join("");
+    }
+
+    function runRtos() {
+      const tasks = [
+        { name: "lidar_ctrl", priority: 60, policy: "SCHED_FIFO", periodMs: 10, wcetMs: 2.5, callsServer: "can_broker" },
+        { name: "can_broker", priority: 20, policy: "SCHED_FIFO", periodMs: 20, wcetMs: 3.0, priorityInheritance: piEnabled },
+        { name: "imu_fusion", priority: 40, policy: "SCHED_FIFO", periodMs: 15, wcetMs: 2.0 },
+        { name: "telemetry_log", priority: 10, policy: "SCHED_RR", periodMs: 50, wcetMs: 4.0 },
+      ];
+      document.getElementById("rtosTable").innerHTML = tasks.map((t) => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td>${t.priority}</td>
+          <td><code>${t.policy}</code></td>
+          <td>${t.periodMs}</td>
+          <td>${t.wcetMs}</td>
+          <td>${t.callsServer ? `MsgSend → ${t.callsServer}` : t.name === "can_broker" ? (piEnabled ? "PI: ON" : "FIXED_PRIO ⚠") : "—"}</td>
+        </tr>
+      `).join("");
+
+      const res = analyzeNeutrinoSchedule(tasks);
+      document.getElementById("utilLabel").textContent = `${res.utilizationPct}% / ${res.rmsBoundPct}% RMS`;
+      document.getElementById("schedBadge").innerHTML = res.schedulable
+        ? `<span class="badge b-ok">SCHEDULABLE</span>`
+        : `<span class="badge b-err">INVERSION RISK</span>`;
+
+      document.getElementById("invList").innerHTML = res.inversions.length === 0
+        ? `<div class="finding" style="border-left-color:var(--ok);"><strong>No IPC Priority Inversions!</strong><span>Neutrino Priority Inheritance protects lidar_ctrl (prio 60) across MsgSend() to can_broker.</span></div>`
+        : res.inversions.map((inv) => `
+            <div class="finding ERROR">
+              <div><span class="badge b-err">IPC PRIORITY INVERSION</span> <strong>${inv.client} → ${inv.server}</strong></div>
+              <div>${inv.detail}</div>
+              <div style="color:var(--ok);">Fix: ${inv.fix}</div>
+            </div>
+          `).join("");
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["build", "rtos", "codelab"].forEach((id) => {
+          document.getElementById(`tab-${id}`).style.display = btn.dataset.tab === id ? "" : "none";
+        });
+      };
+    });
+
+    document.getElementById("loadLegacy").onclick = () => { buildInput.value = SAMPLE_BUILD_SCRIPTS.legacy_71; runBuildLint(); };
+    document.getElementById("loadClean").onclick = () => { buildInput.value = SAMPLE_BUILD_SCRIPTS.clean_80; runBuildLint(); };
+    document.getElementById("analyzeBtn").onclick = runBuildLint;
+    document.getElementById("togglePiBtn").onclick = () => { piEnabled = !piEnabled; runRtos(); };
+
+    buildInput.value = SAMPLE_BUILD_SCRIPTS.legacy_71;
+    runBuildLint();
+    runRtos();
+  </script>
+</body>
+</html>
